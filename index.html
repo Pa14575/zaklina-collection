@@ -692,7 +692,7 @@ async function loadCampaignSavingsDetails() {
   const [w, t, q] = await Promise.all([
     db.from("campaign_savings_wallets").select("balance").eq("user_id", user.id).maybeSingle(),
     db.from("campaign_savings_transactions").select("transaction_type, amount, balance_after, description, campaign_name, created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
-    db.from("campaign_deposit_requests").select("amount, campaign_name, status, created_at").eq("user_id", user.id)
+    db.from("campaign_deposit_requests").select("*").eq("user_id", user.id)
   ]);
   if (w.error || t.error) { console.error(w.error || t.error); hist.textContent = "Could not load campaign savings details. Please try again."; return; }
   if (q.error) console.error("Deposit requests error:", q.error);
@@ -708,7 +708,11 @@ async function loadCampaignSavingsDetails() {
   // Approved deposits: if the admin did not log them as transactions, take them from the approved requests
   if (!rows.some(r => r.type === "deposit")) {
     reqs.filter(x => ["approved", "completed", "confirmed", "success", "successful"].includes(status(x)))
-      .forEach(x => rows.push({ type: "deposit", amount: Number(x.amount) - feeOf(x.amount), gross: Number(x.amount), fee: feeOf(x.amount), balance_after: null, description: "Approved campaign deposit", campaign_name: x.campaign_name, created_at: x.created_at }));
+      .forEach(x => {
+        const g = x.gross_amount != null ? Number(x.gross_amount) : Number(x.amount);
+        const f = x.service_fee != null ? Number(x.service_fee) : feeOf(g);
+        rows.push({ type: "deposit", amount: g - f, gross: g, fee: f, balance_after: null, description: "Approved campaign deposit", campaign_name: x.campaign_name, created_at: x.created_at });
+      });
   }
   // Pending deposits are shown in the history but are not counted in the totals
   reqs.filter(x => status(x) === "pending")
