@@ -1,10 +1,1155 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111"><link rel="manifest" href="manifest.json"><link rel="icon" href="zaklina-logo.png"><link rel="stylesheet" href="style.css"><title>Zaklina Collection</title></head><body>
-<header><a class="brand" href="#"><img src="zaklina-logo.png"> <b>Zaklina Collection</b></a><nav><a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a><a href="admin.html">🔐 Admin</a></nav><button id="cartOpen">🛒 Cart <b id="cartCount">0</b></button></header>
-<section class="hero"><div><small>ZAKLINA COLLECTION</small><h1>Style that feels <em>uniquely you.</em></h1><p>Shop clothes in Ghana and pay simply with MTN Mobile Money.</p><a class="btn" href="#shop">Shop Clothes →</a></div><img src="zaklina-logo.png"></section>
-<section id="shop" class="section"><div class="head"><div><small>OUR COLLECTION</small><h2>Shop Clothes</h2></div><input id="search" placeholder="Search clothes..."></div><div id="products" class="grid"></div></section>
-<section id="about" class="section light"><small>ABOUT US</small><h2>Fashion made simple.</h2><p>Zaklina Collection brings stylish clothing to customers across Ghana.</p></section>
-<section id="contact" class="contact"><div><small>READY TO ORDER?</small><h2>Need help?</h2><p>Place your order, pay with MTN MoMo and call us to confirm payment and delivery.</p></div><a id="callOwner" class="btn" href="tel:0559891283">📞 Call Zaklina</a></section>
-<div id="cart" class="modal"><div class="box"><button class="x" id="cartClose">×</button><h2>Your Cart</h2><div id="items"></div><h3>Total: <span id="total">GH₵0</span></h3><button class="btn full" id="checkout">Checkout</button></div></div>
-<div id="checkoutModal" class="modal"><div class="box"><button class="x" id="coClose">×</button><h2>Checkout</h2><form id="orderForm"><input required name="name" placeholder="Full name"><input required name="phone" placeholder="Phone number"><input required name="location" placeholder="Delivery location in Ghana"><button class="btn full">Continue to MTN Payment</button></form></div></div>
-<div id="payModal" class="modal"><div class="box"><button class="x" id="payClose">×</button><small>MTN MOMO</small><h2>Pay for your order</h2><p>Send <b id="amount">GH₵0</b> to:</p><div class="number" id="momo">YOUR MTN NUMBER</div><ol><li>Dial <b>*170#</b></li><li>Choose Send Money.</li><li>Enter the Zaklina MTN number above.</li><li>Enter the exact amount and confirm with your PIN.</li></ol><p class="note">After payment, call Zaklina Collection so we can confirm payment and arrange delivery.</p><a id="payCall" class="btn full">📞 Call After Payment</a></div></div>
-<footer>© 2026 Zaklina Collection • Ghana</footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js?v=20260927"></script><script src="db.js?v=20260927"></script><script src="script.js?v=20260927"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08172f">
+<meta name="description" content="MINISAVE — Save Small. Grow Big. Plan your savings and track your progress.">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=4">
+<link rel="apple-touch-icon" href="/icon.png?v=4">
+<title>MINISAVE | Save Small. Grow Big.</title>
+<style>
+:root{--navy:#08172f;--navy2:#173c63;--gold:#e8b94f;--bg:#f4f6fa;--muted:#718096}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--navy)}
+button,input,select{font:inherit}
+button{border:0;border-radius:11px;padding:13px;font-weight:700;cursor:pointer}
+.primary{background:var(--navy);color:#fff}
+.secondary{background:#fff2d2;color:#805b0b}
+.hidden{display:none!important}
+.message{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+
+/* auth */
+.auth-screen{max-width:420px;margin:35px auto;padding:25px;background:#fff;border-radius:18px;box-shadow:0 5px 25px #08172f12}
+.auth-screen h2{margin-top:0}
+.auth-screen input{display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #dce2eb;border-radius:10px}
+.auth-screen button{width:100%;margin-top:10px}
+.auth-switch{color:var(--navy2);text-decoration:underline;cursor:pointer}
+#appArea{display:none}
+
+/* header */
+header{background:var(--navy);color:#fff;padding:22px 18px 30px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px}
+.logo span{color:var(--gold)}
+.tagline{color:#d4dbea;font-size:12px;margin-top:5px}
+.top-actions{display:flex;align-items:center;gap:14px}
+.notification-bell{position:relative;background:transparent;color:#ffcc00;padding:5px}
+.notification-count{position:absolute;top:-2px;right:-5px;background:#e53935;color:#fff;border-radius:50%;min-width:17px;height:17px;font-size:10px;display:grid;place-items:center}
+.notification-count[hidden]{display:none}
+.profile{width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:700;cursor:pointer;overflow:hidden}
+.welcome h2{color:#fff;margin:25px 0 0;font-size:22px}
+main{max-width:650px;margin:auto;padding:18px}
+
+.savings-banner{background:linear-gradient(120deg,#08172f,#173c63);color:#fff;border-radius:18px;padding:17px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;min-height:115px}
+.savings-banner h3{margin:0 0 8px;color:var(--gold)}
+.savings-banner p{margin:0;font-size:12px;line-height:1.5;max-width:190px}
+.savings-banner img{width:65px;height:65px;object-fit:contain}
+
+.card,.activity{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 15px #10274708}
+.label{color:var(--muted);font-size:13px}
+.balance-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 24px;padding:9px;background:#f1f3f7;border-radius:16px}
+.balance-card{min-height:100px;padding:13px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#101d35,#172f50);color:#fff}
+.balance-card .label{color:#fff;font-size:12px}
+.balance-card .amount{font-size:17px;font-weight:800;margin-top:6px}
+.balance-card.campaign-balance-card{background:#fff0b3;color:#101d35}
+.balance-card.campaign-balance-card .label{color:#101d35}
+.actions,.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{margin-top:18px}
+.section-title{margin:27px 0 13px;font-size:17px}
+.card{cursor:pointer}
+.card h3{font-size:14px;margin:10px 0 5px}
+.card p{font-size:12px;color:var(--muted);margin:0}
+.icon{font-size:23px}
+.list-item{padding:12px 0;border-bottom:1px solid #edf0f5;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.list-item:last-child{border-bottom:0}
+
+nav.bottom-nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:14px 5px;border-top:1px solid #e8edf4;z-index:5}
+.bottom-nav a{text-decoration:none;color:var(--muted);font-size:12px}
+.minisave-footer{background:var(--navy);color:#fff;text-align:center;padding:28px 15px;margin-top:35px;border-top:3px solid var(--gold)}
+.footer-brand{color:var(--gold);font-size:22px;font-weight:800;letter-spacing:2px}
+.minisave-footer p{color:#d5dbea;margin:8px 0 18px}
+.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin-bottom:20px}
+.footer-links a{color:#fff;text-decoration:none;font-size:14px}
+.minisave-footer small{color:#aab6c8}
+
+/* full-screen pages */
+.page:not(.hidden),.policy-card:not(.hidden){position:fixed;inset:0;z-index:99990;width:100%;height:100dvh;overflow-y:auto;margin:0;padding:25px 18px 40px;border-radius:0}
+.page:not(.hidden){background:#101d35;color:#fff}
+.page>*{max-width:480px;margin-left:auto;margin-right:auto}
+.page h2,.page h3,.page h4{color:#d9ad45}
+.page p{color:#dce3ef;line-height:1.6}
+.page label{display:block;font-size:13px;margin-top:6px}
+.page input,.page select{display:block;width:100%;padding:14px;margin:8px 0 14px;border:1px solid #dce2eb;border-radius:10px;background:#fff;color:var(--navy)}
+.page form button{width:100%}
+.page .card{cursor:default;margin:10px auto}
+.page .card h3,.page .card h4{color:var(--navy)}
+.page .list-item{border-color:#2a3d5e}
+.page .balance-card{cursor:default;margin:14px auto}
+.page-back-button{background:#d9ad45;color:#101d35;border-radius:9px;padding:12px 17px;display:block}
+.momo-account-card{background:#182945;border-radius:14px;padding:14px;margin:14px auto}
+.momo-copy-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.copy-btn{background:#eef2f7;border-radius:6px;padding:5px 8px;font-size:14px}
+.mtn-pay-button,.telecel-pay-button,.atmoney-pay-button{width:100%;min-height:58px;border-radius:12px;padding:11px 15px;margin:8px 0;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px}
+.mtn-pay-button{background:#fc0;color:#111;border:2px solid #e5b800}
+.telecel-pay-button{background:#e31837;color:#fff}
+.atmoney-pay-button{background:#0756a5;color:#fff}
+.network-logo{min-width:38px;height:34px;border-radius:8px;background:#fff;display:grid;place-items:center;font-weight:900;font-size:14px}
+.mtn-pay-button .network-logo{background:#fc0;border:2px solid #111;color:#111}
+.telecel-pay-button .network-logo{color:#e31837}
+.atmoney-pay-button .network-logo{color:#0756a5}
+
+/* payment splash */
+.splash:not(.hidden){position:fixed;inset:0;z-index:99999;background:#f4f6fb;overflow-y:auto;padding:20px;color:var(--navy)}
+.splash-header{background:#101d3a;color:#fff;text-align:center;padding:30px 20px;border-radius:20px 20px 0 0}
+.splash-logo{width:65px;height:65px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:23px;font-weight:900}
+.splash-body{background:#fff;padding:22px;border-radius:0 0 20px 20px;box-shadow:0 8px 25px #00000012}
+.recipient-card{background:#f4f6fb;border:1px solid #e1e6ef;border-radius:15px;padding:20px;text-align:center;margin-bottom:20px}
+.recipient-card h2{margin:10px 0 5px;font-size:27px}
+.recipient-card button{background:#101d3a;color:#fff;padding:10px 18px;border-radius:8px}
+#paySteps{line-height:1.8;font-size:14px}
+.payment-warning{background:#fff7df;border-left:4px solid #e5b52b;color:#73540a;padding:13px;border-radius:8px;margin:20px 0;font-size:13px}
+#payProceed{width:100%;background:#16a34a;color:#fff;padding:17px}
+#payBack{width:100%;background:#eef1f6;color:#101d3a;margin-top:12px}
+
+/* carousel */
+.minisave-carousel{position:relative;min-height:230px;overflow:hidden;border-radius:18px;background:linear-gradient(135deg,#101d35,#1c3154);border:1px solid #d9a52e80;touch-action:pan-y}
+.minisave-slide{display:none;min-height:230px;padding:20px;text-align:center;color:#fff;animation:fade .5s}
+.minisave-slide.active{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.minisave-slide img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #d9a52e;margin-bottom:12px}
+.minisave-slide:first-child img{width:100%;height:150px;border-radius:12px}
+.carousel-content h3{color:#ffd36a;margin:8px 0}
+.carousel-content p{margin:6px 0}
+.carousel-content button{margin-top:12px;padding:8px 14px;border-radius:8px;background:#d9a52e;color:#10213c;font-size:11px}
+.christmas-badge{display:inline-block;background:#fff2d2;color:#805b0b;padding:7px 12px;border-radius:20px;font-size:11px;font-weight:700}
+.carousel-indicators{display:flex;justify-content:center;gap:8px;padding:12px}
+.carousel-indicators span{width:8px;height:8px;border-radius:50%;background:#aaa}
+.carousel-indicators span.active{width:22px;border-radius:8px;background:#d9a52e}
+@keyframes fade{from{opacity:.3}to{opacity:1}}
+
+/* notifications */
+.notification-panel{position:fixed;top:80px;right:16px;width:min(360px,calc(100% - 32px));max-height:65vh;overflow-y:auto;background:#fff;color:#17243a;border-radius:12px;padding:16px;box-shadow:0 5px 25px #0003;z-index:999999}
+.notification-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding-bottom:10px;margin-bottom:12px}
+.notification-heading h3{margin:0}
+.notification-heading button{background:transparent;font-size:20px;padding:0}
+.notification-item{padding:12px 0;cursor:pointer}
+.notification-item h4{margin:0 0 6px}
+.notification-item p{margin:0 0 6px;line-height:1.5}
+
+/* policies */
+.policy-card:not(.hidden){background:#fff;line-height:1.65;font-size:14px;color:#4a5568}
+.policy-card h2{color:var(--navy);margin-top:0}
+.policy-card h3{color:var(--navy2);margin-top:22px;font-size:16px}
+.policy-back{margin-top:18px;padding:12px 18px;background:var(--navy);color:#fff;border-radius:10px}
+.contact-link{color:var(--navy2);font-weight:700;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="auth-screen" id="authArea">
+  <div class="logo">MINI<span>SAVE</span></div>
+  <p class="tagline" style="color:#718096">Save Small. Grow Big.</p>
+  <div id="loginPanel">
+    <p>Sign in to manage your savings.</p>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email" required>
+      <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Sign In</button>
+    </form>
+    <p>Don't have an account? <span class="auth-switch" id="showRegister">Create account</span></p>
+  </div>
+  <div id="registerPanel" class="hidden">
+    <h2>Create your account</h2>
+    <p>Join MINISAVE and start planning your savings.</p>
+    <form id="registerForm">
+      <input type="text" id="registerName" placeholder="Full name" required>
+      <input type="tel" id="registerPhone" placeholder="Phone number" required>
+      <input type="email" id="registerEmail" placeholder="Email address" autocomplete="email" required>
+      <input type="password" id="registerPassword" placeholder="Create password (at least 6 characters)" minlength="6" autocomplete="new-password" required>
+      <button class="primary" type="submit">Create Account</button>
+    </form>
+    <p>Already registered? <span class="auth-switch" id="showLogin">Sign in</span></p>
+  </div>
+  <p class="message" id="authMessage" role="status"></p>
+</div>
+
+<!-- APP -->
+<div id="appArea">
+<header>
+  <div class="top">
+    <div><div class="logo">MINI<span>SAVE</span></div><div class="tagline">Save Small. Grow Big.</div></div>
+    <div class="top-actions">
+      <button class="notification-bell" id="notificationBell" aria-label="Notifications" title="Notifications">
+        <svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+        <span class="notification-count" id="notificationCount" hidden>0</span>
+      </button>
+      <label class="profile" id="profileInitial" for="profilePictureInput" title="Change profile picture">M</label>
+      <input type="file" id="profilePictureInput" accept="image/*" hidden>
+    </div>
+  </div>
+  <div class="welcome"><h2 id="customerName">My Savings</h2></div>
+</header>
+
+<main>
+  <div class="savings-banner">
+    <div><h3>Every coin counts!</h3><p>Start small today. Build a better tomorrow.</p></div>
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135706.png" alt="Hand holding a coin">
+  </div>
+
+  <div class="balance-cards">
+    <div class="balance-card"><div class="label">Available Balance</div><div class="amount" id="walletBalance">GH₵ 0.00</div></div>
+    <div class="balance-card campaign-balance-card"><div class="label">Campaign Balance</div><div class="amount" id="campaignBalanceAmount">GH₵ 0.00</div></div>
+  </div>
+
+  <div class="label">Your savings at a glance</div>
+  <div class="actions">
+    <button class="primary" onclick="showSection('depositSection')">＋ Add Money</button>
+    <button class="secondary" onclick="showSection('withdrawSection')">↗ Withdraw</button>
+  </div>
+
+  <!-- CAROUSEL -->
+  <div style="margin:25px 0">
+    <div class="minisave-carousel" id="minisaveCarousel">
+      <div class="minisave-slide active">
+        <img id="carouselCampaignBanner" src="" alt="MINISAVE Campaign" style="display:none">
+        <div class="carousel-content">
+          <span class="christmas-badge">✨ MINISAVE SPECIAL CAMPAIGN</span>
+          <h3 id="carouselCampaignTitle">Welcome to MINISAVE!</h3>
+          <button type="button" id="christmasGiftButton">VIEW CAMPAIGN DETAILS ✨</button>
+        </div>
+      </div>
+      <div class="minisave-slide">
+        <img id="carouselFounderImage" src="" alt="Founder" style="display:none">
+        <div class="carousel-content"><span class="christmas-badge">MEET OUR TEAM</span><h3 id="carouselFounderName">Our Founder</h3><p>Founder of MINISAVE</p></div>
+      </div>
+      <div class="minisave-slide">
+        <img id="carouselAdminOneImage" src="" alt="Administrator" style="display:none">
+        <div class="carousel-content"><span class="christmas-badge">OUR TEAM</span><h3 id="carouselAdminOneName">Administrator</h3><p>MINISAVE Administration</p></div>
+      </div>
+      <div class="minisave-slide">
+        <img id="carouselAdminTwoImage" src="" alt="Administrator" style="display:none">
+        <div class="carousel-content"><span class="christmas-badge">OUR TEAM</span><h3 id="carouselAdminTwoName">Administrator</h3><p>MINISAVE Administration</p></div>
+      </div>
+    </div>
+    <div class="carousel-indicators" id="carouselIndicators"><span class="active"></span><span></span><span></span><span></span></div>
+  </div>
+
+  <h3 class="section-title">Your Savings</h3>
+  <div class="grid">
+    <div class="card" onclick="showSection('goalsSection')"><div class="icon">🎯</div><h3>Savings Goals</h3><p>Plan towards your targets.</p></div>
+    <div class="card" onclick="showSection('transactionsSection')"><div class="icon">📊</div><h3>Transactions</h3><p>View your money activity.</p></div>
+    <div class="card" onclick="showSection('campaignWithdrawalSection')"><div class="icon">💸</div><h3>Campaign Withdrawal</h3><p>Request a withdrawal from your approved campaign savings.</p></div>
+    <div class="card" onclick="showCampaignBalance()"><div class="icon">🎁</div><h3>Campaign Savings</h3><p>View campaign deposits, profits and balance.</p></div>
+  </div>
+
+  <h3 class="section-title">Recent Activity</h3>
+  <section class="activity" id="recentActivity">Your recent transactions will appear here.</section>
+
+  <button type="button" class="secondary" id="signOutButton" style="width:100%;margin:20px 0">Sign Out</button>
+</main>
+
+<footer class="minisave-footer">
+  <div class="footer-brand">MINISAVE</div>
+  <p>Save Small. Grow Big.</p>
+  <div class="footer-links">
+    <a href="#" onclick="showSection('privacySection');return false">Privacy Policy</a>
+    <a href="#" onclick="showSection('termsSection');return false">Terms &amp; Conditions</a>
+    <a href="#" onclick="showSection('contactSection');return false">Contact MINISAVE</a>
+  </div>
+  <small>© 2026 MINISAVE. All rights reserved.</small>
+</footer>
+
+<nav class="bottom-nav">
+  <a href="#" onclick="showSection(null);return false">Home</a>
+  <a href="#" onclick="showSection('goalsSection');return false">Savings</a>
+  <a href="#" onclick="showSection('transactionsSection');return false">Activity</a>
+</nav>
+
+<!-- DEPOSIT -->
+<section id="depositSection" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h3>Add Money</h3>
+  <p>Choose your mobile money network to make a deposit.</p>
+  <div class="momo-account-card">
+    <p><b>MINISAVE MoMo Number</b></p>
+    <div class="momo-copy-row"><strong>0539030828</strong><button type="button" class="copy-btn" onclick="copyMomoNumber('depositMessage')">Copy 📋</button></div>
+    <p><b>Account name:</b> Gladys Nyarkoh</p>
+  </div>
+  <form id="depositForm">
+    <input type="number" id="depositAmount" placeholder="Amount in GH₵" min="1" step="0.01" required>
+    <h4>Select Payment Network</h4>
+    <button class="mtn-pay-button" type="button" data-net="MTN MoMo" data-amount="depositAmount" data-msg="depositMessage"><span class="network-logo">MTN</span><span>Pay with MTN MoMo</span></button>
+    <button class="telecel-pay-button" type="button" data-net="Telecel Cash" data-amount="depositAmount" data-msg="depositMessage"><span class="network-logo">T</span><span>Pay with Telecel Cash</span></button>
+    <button class="atmoney-pay-button" type="button" data-net="AT Money" data-amount="depositAmount" data-msg="depositMessage"><span class="network-logo">AT</span><span>Pay with AT Money</span></button>
+    <input type="tel" id="depositMomo" placeholder="Your MoMo number" required>
+    <input type="text" id="depositReference" placeholder="MoMo transaction reference" required>
+    <button class="primary" type="submit" id="depositSubmitButton" style="background:#d9ad45;color:#101d35">Submit Deposit Request</button>
+  </form>
+  <p class="message" id="depositMessage" role="status"></p>
+</section>
+
+<!-- WITHDRAW -->
+<section id="withdrawSection" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h3>Request Withdrawal</h3>
+  <p>Submit a withdrawal request. It will remain pending until reviewed.</p>
+  <form id="withdrawForm">
+    <input type="number" id="withdrawAmount" placeholder="Amount in GH₵" min="1" step="0.01" required>
+    <input type="tel" id="withdrawMomo" placeholder="MoMo number to receive payment" required>
+    <button class="primary" type="submit" style="background:#d9ad45;color:#101d35">Request Withdrawal</button>
+  </form>
+  <p class="message" id="withdrawMessage" role="status"></p>
+</section>
+
+<!-- GOALS -->
+<section id="goalsSection" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h3>Create a Savings Goal</h3>
+  <form id="goalForm">
+    <input type="text" id="goalName" placeholder="Goal name" required>
+    <input type="number" id="goalTarget" placeholder="Target amount in GH₵" min="1" step="0.01" required>
+    <input type="date" id="goalDate">
+    <button class="primary" type="submit" style="background:#d9ad45;color:#101d35">Create Goal</button>
+  </form>
+  <p class="message" id="goalMessage" role="status"></p>
+  <div id="goalsList"></div>
+</section>
+
+<!-- TRANSACTIONS -->
+<section id="transactionsSection" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h3>Transactions</h3>
+  <div id="transactionsList">Loading transactions...</div>
+</section>
+
+<!-- CAMPAIGN DETAILS -->
+<section id="campaignDetailsPage" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h2>🎄 Christmas Campaign</h2>
+  <div id="christmasCampaignDetails">Loading campaign details...</div>
+  <div id="campaignContribution" class="hidden">
+    <h3>🎁 Support Our Christmas Campaign</h3>
+    <p>Make your contribution and be part of the campaign.</p>
+    <form id="campaignContributionForm">
+      <label for="campaignAmount">Contribution Amount (GH₵)</label>
+      <input type="number" id="campaignAmount" min="1" step="0.01" placeholder="Enter amount" required>
+      <p id="campaignFeeNote" style="font-size:13px;margin:-6px 0 10px;color:#d9ad45"></p>
+      <label for="campaignNetwork">Payment Network</label>
+      <select id="campaignNetwork" required>
+        <option value="">Choose your network</option>
+        <option value="MTN MoMo">MTN Mobile Money</option>
+        <option value="Telecel Cash">Telecel Cash</option>
+        <option value="AT Money">AT Money</option>
+      </select>
+      <button type="button" id="campaignPayButton" style="background:#fff2d2;color:#805b0b">VIEW PAYMENT INSTRUCTIONS</button>
+      <label for="campaignMomo" style="margin-top:14px">Your MoMo Number</label>
+      <input type="tel" id="campaignMomo" placeholder="Enter your MoMo number" required>
+      <label for="campaignReference">Transaction Reference</label>
+      <input type="text" id="campaignReference" placeholder="Enter payment reference" required>
+      <button type="submit" style="background:#d9ad45;color:#101d35">SUBMIT CONTRIBUTION</button>
+    </form>
+    <p id="campaignContributionMessage" class="message" role="status"></p>
+  </div>
+</section>
+
+<!-- CAMPAIGN SAVINGS DETAILS -->
+<section id="campaignSavingsDetailsPage" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h2>🎁 My Campaign Savings</h2>
+  <p>Track your campaign savings activities and balance.</p>
+  <div class="card"><h3>Approved Campaign Deposits</h3><div id="approvedCampaignDepositsTotal">GH₵ 0.00</div></div>
+  <div class="card"><h3>Approved Profits</h3><div id="approvedCampaignProfitsTotal">GH₵ 0.00</div></div>
+  <div class="card"><h3>Approved Campaign Withdrawals</h3><div id="approvedCampaignWithdrawalsTotal">GH₵ 0.00</div></div>
+  <div class="balance-card campaign-balance-card"><div class="label">Current Campaign Savings Balance</div><div class="amount" id="campaignSavingsCurrentBalance">GH₵ 0.00</div></div>
+  <h3>Campaign Savings Transaction History</h3>
+  <div id="campaignSavingsHistory">Loading campaign savings history...</div>
+</section>
+
+<!-- CAMPAIGN WITHDRAWAL -->
+<section id="campaignWithdrawalSection" class="page hidden">
+  <button type="button" class="page-back-button" onclick="showSection(null)">← Back to Dashboard</button>
+  <h2>💸 Campaign Withdrawal</h2>
+  <p>Request a withdrawal from your approved MINISAVE campaign savings. Your request will be reviewed by an administrator.</p>
+  <form id="campaignWithdrawalForm">
+    <label for="campaignWithdrawAmount">Withdrawal Amount (GH₵)</label>
+    <input type="number" id="campaignWithdrawAmount" min="1" step="0.01" placeholder="Enter amount" required>
+    <label for="campaignWithdrawNetwork">Withdrawal Network</label>
+    <select id="campaignWithdrawNetwork" required>
+      <option value="">Choose your network</option>
+      <option value="MTN MoMo">MTN Mobile Money</option>
+      <option value="Telecel Cash">Telecel Cash</option>
+      <option value="AT Money">AT Money</option>
+    </select>
+    <label for="campaignWithdrawNumber">Your MoMo Number</label>
+    <input type="tel" id="campaignWithdrawNumber" placeholder="Enter your MoMo number" required>
+    <button type="submit" style="background:#d9ad45;color:#101d35">SUBMIT WITHDRAWAL REQUEST</button>
+  </form>
+  <p id="campaignWithdrawalMessage" class="message" role="status"></p>
+</section>
+
+<!-- PAYMENT SPLASH (shared by deposits and campaign contributions) -->
+<div id="paySplash" class="splash hidden">
+  <div class="splash-header">
+    <div id="paySplashLogo" class="splash-logo">MTN</div>
+    <h2 id="payTitle" style="margin:10px 0 5px">MTN MoMo Payment</h2>
+    <p style="margin:0;color:#d6dced">Secure payment to MINISAVE</p>
+  </div>
+  <div class="splash-body">
+    <div class="recipient-card">
+      <small style="color:#68758d;font-weight:700;letter-spacing:1px">PAYMENT RECIPIENT</small>
+      <h2>0539030828</h2>
+      <p style="font-weight:700;margin:5px 0 15px">Gladys Nyarkoh</p>
+      <button type="button" onclick="copyMomoNumber()">Copy Number</button>
+    </div>
+    <h3>How to Pay</h3>
+    <div id="paySteps"></div>
+    <div class="payment-warning">Please verify the recipient name and amount before confirming your payment.</div>
+    <button type="button" id="payProceed">PROCEED TO PAYMENT →</button>
+    <button type="button" id="payBack">Go Back</button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<section id="notificationPanel" class="notification-panel hidden">
+  <div class="notification-heading"><h3>Notifications</h3><button type="button" id="closeNotifications" aria-label="Close">✕</button></div>
+  <div id="notificationList"><p>Loading notifications...</p></div>
+</section>
+
+<!-- POLICIES -->
+<section id="privacySection" class="policy-card hidden">
+  <h2>Privacy Policy</h2>
+  <p><b>Last updated:</b> November 2026</p>
+  <p>MINISAVE respects your privacy. This policy explains the information that may be collected when you use our website and how that information is handled.</p>
+  <h3>1. Information We Collect</h3>
+  <p>When you register or use MINISAVE, we may collect:</p>
+  <ul><li>Your full name.</li><li>Your email address.</li><li>Your phone number.</li><li>Deposit and withdrawal request details.</li><li>Savings goals and transaction records.</li></ul>
+  <h3>2. How We Use Your Information</h3>
+  <p>Information is used to create and manage your account, display your savings information, process and review requests, provide customer support and maintain the security of the service.</p>
+  <h3>3. Data Storage and Security</h3>
+  <p>MINISAVE uses Supabase services for authentication and database storage. Reasonable measures are taken to protect information. However, no website or electronic storage system can guarantee absolute security.</p>
+  <h3>4. Sharing of Information</h3>
+  <p>Your personal information is not intended for sale. Information may be processed by service providers needed to operate MINISAVE, or disclosed where required by applicable law.</p>
+  <h3>5. Cookies and Technical Information</h3>
+  <p>MINISAVE and its service providers may use essential browser storage or technical information to maintain sessions and operate the website.</p>
+  <h3>6. Your Choices</h3>
+  <p>You should keep your password private and contact MINISAVE if you believe your account has been accessed without permission. You may contact us to ask about your personal information or request assistance with account-related matters.</p>
+  <h3>7. Changes to This Policy</h3>
+  <p>This policy may be updated when the service changes. The latest version will be published on this website.</p>
+  <h3>8. Contact</h3>
+  <p>For privacy questions, contact us at <a class="contact-link" href="mailto:ofosuprince322@gmail.com">ofosuprince322@gmail.com</a>.</p>
+  <button class="policy-back" onclick="showSection(null)">Back to Dashboard</button>
+</section>
+
+<section id="termsSection" class="policy-card hidden">
+  <h2>Terms &amp; Conditions</h2>
+  <p><b>Last updated:</b> November 2026</p>
+  <p>By accessing or using MINISAVE, you agree to these terms. Please read them carefully. If you do not agree, do not use the service.</p>
+  <h3>1. About MINISAVE</h3>
+  <p>MINISAVE provides a website interface for account management, savings planning, savings goals and the submission of deposit and withdrawal requests. The availability of features may change.</p>
+  <h3>2. Account Registration</h3>
+  <ul><li>You must provide accurate registration information.</li><li>You are responsible for keeping your login details secure.</li><li>You must not use another person's account without permission.</li><li>Email verification may be required before you can access your account.</li></ul>
+  <h3>3. Deposits</h3>
+  <p>Submitting a deposit request does not automatically mean that funds have been received or credited. Requests are subject to verification and administrator review. Do not submit false payment references or claim payments you have not made.</p>
+  <h3>4. Withdrawals</h3>
+  <p>Withdrawal requests are subject to account checks, available funds, review and processing. A submitted request is not a guarantee of immediate payment. Processing times may vary.</p>
+  <h3>5. Savings Goals</h3>
+  <p>Savings goals are planning tools that help you track targets. Creating a goal does not itself transfer money or guarantee a financial return.</p>
+  <h3>6. Acceptable Use</h3>
+  <p>You must not misuse the website, attempt unauthorised access, interfere with its operation, submit fraudulent information or use MINISAVE for unlawful activities.</p>
+  <h3>7. Availability and Changes</h3>
+  <p>We may update, suspend or discontinue parts of the website for maintenance, security or operational reasons. We will take reasonable care when making changes.</p>
+  <h3>8. No Financial or Investment Guarantee</h3>
+  <p>MINISAVE does not promise investment returns, profits or interest through the savings-planning features. Nothing on this website should be treated as financial, investment or legal advice.</p>
+  <h3>9. Regulatory Status</h3>
+  <p>These terms do not represent that MINISAVE is a licensed bank, deposit-taking institution or regulated financial service provider. Any real-money financial service must only be offered where all required authorisations and legal requirements have been satisfied.</p>
+  <h3>10. Limitation</h3>
+  <p>To the extent permitted by applicable law, MINISAVE is not responsible for losses caused by events beyond its reasonable control, unauthorised access resulting from a user's failure to protect their credentials, or interruptions in third-party services. Nothing in these terms removes rights that cannot legally be excluded.</p>
+  <h3>11. Changes to These Terms</h3>
+  <p>These terms may be updated from time to time. Continued use of the website after updated terms are published means you accept the updated terms, where permitted by law.</p>
+  <h3>12. Contact</h3>
+  <p>For questions about these terms, contact <a class="contact-link" href="mailto:ofosuprince322@gmail.com">ofosuprince322@gmail.com</a>.</p>
+  <button class="policy-back" onclick="showSection(null)">Back to Dashboard</button>
+</section>
+
+<section id="contactSection" class="policy-card hidden">
+  <h2>Contact MINISAVE</h2>
+  <p>Need help or have a question about your account, deposit request, withdrawal request or savings goals? Get in touch with us.</p>
+  <h3>Phone</h3><p><a class="contact-link" href="tel:0539030828">0539030828</a></p>
+  <h3>WhatsApp</h3><p><a class="contact-link" href="https://wa.me/233539030828" target="_blank" rel="noopener">Chat with MINISAVE on WhatsApp</a></p>
+  <h3>Email</h3><p><a class="contact-link" href="mailto:ofosuprince322@gmail.com">ofosuprince322@gmail.com</a></p>
+  <p>Please do not send your password, verification codes or other confidential login details when contacting support.</p>
+  <button class="policy-back" onclick="showSection(null)">Back to Dashboard</button>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://gshvkeyncykxkdbwdlum.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Dh8aZfZL4PcoziJx0pmh5g_ms6Fp3uO";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+const money = v => "GH₵ " + Number(v || 0).toFixed(2);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const say = (id, t) => { $(id).textContent = t; };
+const MOMO = "0539030828";
+let currentCampaign = null;
+let payUSSD = "";
+
+/* ---------- navigation ---------- */
+function showSection(id) {
+  document.querySelectorAll(".page,.policy-card").forEach(p => p.classList.add("hidden"));
+  const el = id ? $(id) : null;
+  if (el) { el.classList.remove("hidden"); el.scrollTop = 0; }
+  document.body.style.overflow = el ? "hidden" : "";
+  if (!el) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function showCampaignBalance() { showSection("campaignSavingsDetailsPage"); loadCampaignSavingsDetails(); }
+
+function setAvatar(url, name) {
+  const c = $("profileInitial");
+  if (url) {
+    c.textContent = "";
+    c.style.backgroundImage = 'url("' + encodeURI(url) + '")';
+    c.style.backgroundSize = "cover";
+    c.style.backgroundPosition = "center";
+  } else {
+    c.style.backgroundImage = "none";
+    c.textContent = (name || "M").charAt(0).toUpperCase();
+  }
+}
+
+/* ---------- profile picture ---------- */
+$("profilePictureInput").addEventListener("change", async e => {
+  const input = e.target, file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) return alert("Please select an image.");
+  if (file.size > 5 * 1024 * 1024) return alert("Please choose an image smaller than 5MB.");
+  $("profileInitial").textContent = "...";
+  try {
+    const { data: { user }, error: ue } = await db.auth.getUser();
+    if (ue || !user) throw new Error("Please sign in again.");
+    const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    const path = user.id + "/" + Date.now() + "." + ext;
+    const { error: upErr } = await db.storage.from("profile-pictures").upload(path, file, { contentType: file.type });
+    if (upErr) throw upErr;
+    const { data: u } = db.storage.from("profile-pictures").getPublicUrl(path);
+    const { error: updErr } = await db.from("profiles").update({ avatar_url: u.publicUrl }).eq("id", user.id);
+    if (updErr) throw updErr;
+    setAvatar(u.publicUrl);
+    alert("Profile picture updated successfully.");
+  } catch (err) {
+    console.error(err);
+    alert("Upload failed: " + err.message);
+    setAvatar(null, $("customerName").textContent);
+  }
+  input.value = "";
+});
+
+/* ---------- notifications ---------- */
+function updateNotificationCount(n) {
+  const b = $("notificationCount");
+  b.textContent = n > 99 ? "99+" : n;
+  b.hidden = n === 0;
+}
+async function loadNotifications(userId) {
+  const list = $("notificationList");
+  list.textContent = "Loading notifications...";
+  const { data, error } = await db.from("notifications").select("*").eq("is_active", true).order("created_at", { ascending: false }).limit(1);
+  if (error) { console.error(error); list.textContent = "Could not load notifications."; return; }
+  if (!data || !data.length) { updateNotificationCount(0); list.textContent = "No new announcements."; return; }
+  const item = data[0];
+  const { data: reads, error: re } = await db.from("notification_reads").select("notification_id").eq("user_id", userId).eq("notification_id", item.id);
+  if (re) { console.error(re); list.textContent = "Could not load notification status."; return; }
+  if (reads && reads.length) { updateNotificationCount(0); list.textContent = "No new announcements."; return; }
+  updateNotificationCount(1);
+  list.replaceChildren();
+  const card = document.createElement("div");
+  card.className = "notification-item";
+  const t = document.createElement("h4"); t.textContent = item.title;
+  const m = document.createElement("p"); m.textContent = item.message;
+  const d = document.createElement("small"); d.textContent = new Date(item.created_at).toLocaleString() + " · tap to dismiss";
+  card.append(t, m, d);
+  list.appendChild(card);
+  card.addEventListener("click", async () => {
+    const { error } = await db.from("notification_reads").insert({ notification_id: item.id, user_id: userId });
+    if (error) return console.error(error);
+    loadNotifications(userId);
+  });
+}
+$("notificationBell").addEventListener("click", async () => {
+  $("notificationPanel").classList.toggle("hidden");
+  if (!$("notificationPanel").classList.contains("hidden")) {
+    const { data: { user } } = await db.auth.getUser();
+    if (user) loadNotifications(user.id);
+  }
+});
+$("closeNotifications").addEventListener("click", () => $("notificationPanel").classList.add("hidden"));
+
+/* ---------- auth ---------- */
+const authArea = $("authArea"), appArea = $("appArea"), authMessage = $("authMessage");
+function showAuth(msg) { authArea.style.display = "block"; appArea.style.display = "none"; authMessage.textContent = msg || ""; }
+
+$("showRegister").addEventListener("click", () => { $("loginPanel").classList.add("hidden"); $("registerPanel").classList.remove("hidden"); authMessage.textContent = ""; });
+$("showLogin").addEventListener("click", () => { $("registerPanel").classList.add("hidden"); $("loginPanel").classList.remove("hidden"); authMessage.textContent = ""; });
+
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  authMessage.textContent = "Creating your account...";
+  try {
+    const { data, error } = await db.auth.signUp({
+      email: $("registerEmail").value.trim(),
+      password: $("registerPassword").value,
+      options: { emailRedirectTo: window.location.origin, data: { full_name: $("registerName").value.trim(), phone: $("registerPhone").value.trim() } }
+    });
+    if (error) throw error;
+    if (data.session) await db.auth.signOut();
+    authMessage.textContent = data.user?.email_confirmed_at
+      ? "Your email is already confirmed. You can sign in."
+      : "Registration successful! Check your inbox and spam folder for the MINISAVE verification email.";
+    form.reset();
+  } catch (err) {
+    console.error(err);
+    authMessage.textContent = err.message || "Registration failed. Please try again.";
+  } finally { btn.disabled = false; }
+});
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  authMessage.textContent = "Signing in...";
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email: $("loginEmail").value.trim(), password: $("loginPassword").value });
+    if (error) { authMessage.textContent = error.message; return; }
+    if (!data.user?.email_confirmed_at) {
+      await db.auth.signOut();
+      authMessage.textContent = "Please verify your email address before signing in.";
+      return;
+    }
+    await loadMyMinisaveAccount();
+  } catch (err) {
+    console.error(err);
+    authMessage.textContent = "Unable to sign in. Please try again.";
+  }
+});
+
+$("signOutButton").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+  if (error) return alert("Sign out failed: " + error.message);
+  showSection(null);
+  $("loginPanel").classList.remove("hidden");
+  $("registerPanel").classList.add("hidden");
+  $("loginForm").reset();
+  showAuth("You have signed out.");
+});
+
+async function loadMyMinisaveAccount() {
+  const { data: { user }, error: ae } = await db.auth.getUser();
+  if (ae || !user) return showAuth();
+  if (!user.email_confirmed_at) return showAuth("Please verify your email address before accessing MINISAVE.");
+
+  const { data: profile, error: pe } = await db.from("profiles").select("full_name, phone, role, avatar_url").eq("id", user.id).maybeSingle();
+  if (pe || !profile) return showAuth("Your profile could not be found. Please contact support. " + (pe ? pe.message : ""));
+  if (profile.role === "admin") {
+    await db.auth.signOut();
+    return showAuth("This is the customer app. Please use the MINISAVE Admin app.");
+  }
+
+  const [{ data: wallet, error: we }, { data: cw, error: cwe }] = await Promise.all([
+    db.from("wallets").select("balance").eq("user_id", user.id).maybeSingle(),
+    db.from("campaign_savings_wallets").select("balance").eq("user_id", user.id).maybeSingle()
+  ]);
+  if (we) return showAuth("Could not load wallet: " + we.message);
+  if (cwe) console.error("Campaign balance error:", cwe);
+
+  $("customerName").textContent = profile.full_name || user.email || "Customer";
+  setAvatar(profile.avatar_url, profile.full_name);
+  $("walletBalance").textContent = money(wallet?.balance);
+  $("campaignBalanceAmount").textContent = money(cw?.balance);
+
+  authArea.style.display = "none";
+  appArea.style.display = "block";
+
+  await Promise.all([
+    loadTransactions(user.id),
+    loadNotifications(user.id),
+    loadGoals(user.id),
+    loadChristmasCampaign(user.id, profile),
+    loadMinisaveCarousel()
+  ]);
+}
+
+/* ---------- campaign savings details ---------- */
+async function loadCampaignSavingsDetails() {
+  const hist = $("campaignSavingsHistory");
+  hist.textContent = "Loading campaign savings history...";
+  const { data: { user }, error: ae } = await db.auth.getUser();
+  if (ae || !user) { hist.textContent = "Please sign in again."; return; }
+
+  const [w, t, q] = await Promise.all([
+    db.from("campaign_savings_wallets").select("balance").eq("user_id", user.id).maybeSingle(),
+    db.from("campaign_savings_transactions").select("transaction_type, amount, balance_after, description, campaign_name, created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
+    db.from("campaign_deposit_requests").select("amount, campaign_name, status, created_at").eq("user_id", user.id)
+  ]);
+  if (w.error || t.error) { console.error(w.error || t.error); hist.textContent = "Could not load campaign savings details. Please try again."; return; }
+  if (q.error) console.error("Deposit requests error:", q.error);
+
+  const typeOf = r => {
+    const k = String(r.transaction_type || "").toLowerCase();
+    return k.includes("deposit") ? "deposit" : k.includes("profit") ? "profit" : k.includes("withdraw") ? "withdrawal" : "other";
+  };
+  let rows = (t.data || []).map(r => ({ ...r, type: typeOf(r) }));
+  const reqs = q.data || [];
+  const status = x => String(x.status || "").toLowerCase();
+
+  // Approved deposits: if the admin did not log them as transactions, take them from the approved requests
+  if (!rows.some(r => r.type === "deposit")) {
+    reqs.filter(x => ["approved", "completed", "confirmed", "success", "successful"].includes(status(x)))
+      .forEach(x => rows.push({ type: "deposit", amount: Number(x.amount) - feeOf(x.amount), gross: Number(x.amount), fee: feeOf(x.amount), balance_after: null, description: "Approved campaign deposit", campaign_name: x.campaign_name, created_at: x.created_at }));
+  }
+  // Pending deposits are shown in the history but are not counted in the totals
+  reqs.filter(x => status(x) === "pending")
+    .forEach(x => rows.push({ type: "pending", amount: x.amount, balance_after: null, description: "Awaiting admin approval · 1% service fee (" + money(feeOf(x.amount)) + ") will be deducted", campaign_name: x.campaign_name, created_at: x.created_at }));
+  rows.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const sum = type => rows.filter(r => r.type === type).reduce((s, r) => s + Number(r.amount || 0), 0);
+  $("approvedCampaignDepositsTotal").textContent = money(sum("deposit"));
+  $("approvedCampaignProfitsTotal").textContent = money(sum("profit"));
+  $("approvedCampaignWithdrawalsTotal").textContent = money(sum("withdrawal"));
+  $("campaignSavingsCurrentBalance").textContent = money(w.data?.balance);
+
+  if (!rows.length) { hist.textContent = "No campaign savings transactions yet."; return; }
+
+  const META = {
+    deposit:    { label: "Deposit",         color: "#16a34a", sign: "+" },
+    profit:     { label: "Profit",          color: "#b7791f", sign: "+" },
+    withdrawal: { label: "Withdrawal",      color: "#dc2626", sign: "−" },
+    pending:    { label: "Pending deposit", color: "#718096", sign: "" },
+    other:      { label: "Transaction",     color: "#173c63", sign: "" }
+  };
+  hist.innerHTML = rows.map(r => {
+    const m = META[r.type], d = new Date(r.created_at);
+    const when = d.toLocaleDateString("en-GH", { day: "numeric", month: "short", year: "numeric" }) + " · " +
+                 d.toLocaleTimeString("en-GH", { hour: "2-digit", minute: "2-digit" });
+    return `<div style="background:#fff;color:#08172f;border-radius:14px;padding:14px;margin:10px 0;border-left:5px solid ${m.color}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span style="background:${m.color};color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px">${m.label}</span>
+        <strong style="font-size:18px;color:${m.color}">${m.sign} ${money(r.amount)}</strong>
+      </div>
+      <div style="font-size:14px;margin-top:10px;font-weight:600">${esc(r.description || r.campaign_name || "Campaign savings transaction")}</div>
+      ${r.campaign_name && r.description ? `<div style="font-size:12px;color:#718096;margin-top:4px">${esc(r.campaign_name)}</div>` : ""}
+      ${r.fee != null ? `<div style="font-size:12px;color:#4a5568;margin-top:8px">Paid ${money(r.gross)} − 1% service fee ${money(r.fee)}</div>` : ""}
+      ${r.balance_after != null ? `<div style="font-size:12px;color:#4a5568;margin-top:8px">Balance after: <b>${money(r.balance_after)}</b></div>` : ""}
+      <div style="font-size:12px;color:#718096;margin-top:6px">${when}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- Christmas campaign ---------- */
+async function loadChristmasCampaign(userId, profile) {
+  const box = $("christmasCampaignDetails");
+  const dateText = v => new Date(v).toLocaleDateString("en-GH", { day: "numeric", month: "short", year: "numeric" });
+  try {
+    box.innerHTML = "<p>Loading campaign details...</p>";
+    const { data: campaign, error: ce } = await db.from("campaigns")
+      .select("id,title,description,target_amount,starts_at,ends_at,status,banner_url")
+      .in("status", ["active", "closed"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (ce) throw ce;
+    currentCampaign = campaign;
+    if (!campaign) { box.innerHTML = "<p>There is no Christmas campaign available at the moment.</p>"; $("campaignContribution").classList.add("hidden"); return; }
+
+    const [r, l, p] = await Promise.all([
+      db.from("campaign_rewards").select("position,reward_name,reward_description,reward_amount").eq("campaign_id", campaign.id).order("position"),
+      db.rpc("get_campaign_leaderboard", { p_campaign_id: campaign.id }),
+      db.from("campaign_participants").select("id").eq("campaign_id", campaign.id).eq("user_id", userId).maybeSingle()
+    ]);
+    if (r.error) throw r.error;
+    if (l.error) throw l.error;
+    if (p.error) throw p.error;
+
+    const rows = l.data || [], rewards = r.data || [], participant = p.data;
+    const total = rows.reduce((s, x) => s + Number(x.contribution_total || 0), 0);
+    const target = Number(campaign.target_amount || 0);
+    const progress = target > 0 ? Math.min(100, total / target * 100) : 0;
+    const mine = participant ? rows.find(x => x.participant_id === participant.id) : null;
+    const now = new Date(), starts = new Date(campaign.starts_at), ends = new Date(campaign.ends_at);
+    const open = campaign.status === "active" && now <= ends;
+
+    $("campaignContribution").classList.toggle("hidden", !(participant && open));
+
+    let join;
+    if (participant) {
+      join = `<p style="color:#4ade80;font-weight:bold">✓ You have joined this campaign.</p><p>Your campaign contribution: <strong>${money(mine?.contribution_total)}</strong></p>`;
+    } else if (!open) {
+      join = "<p>This campaign has ended. Joining is closed.</p>";
+    } else if (now < starts) {
+      join = `<p>🎄 Early registration is now open!</p><p>Register now to secure your place before the campaign begins.</p><button type="button" id="joinChristmasCampaign" style="background:#d9a52e;color:#10213c">Register for Christmas Campaign</button>`;
+    } else {
+      join = `<p>Join the campaign and start competing for rewards!</p><button type="button" id="joinChristmasCampaign" style="background:#d9a52e;color:#10213c">Join Christmas Campaign</button>`;
+    }
+
+    const rewardHTML = rewards.map(x => `
+      <div style="padding:9px;margin:6px 0;background:#f5f1e7;border-radius:8px;color:#17243a">
+        <strong>${esc(x.position)}. ${esc(x.reward_name)}</strong>
+        ${Number(x.reward_amount || 0) > 0 ? `<span> — ${money(x.reward_amount)}</span>` : ""}
+        ${x.reward_description ? `<div style="font-size:13px">${esc(x.reward_description)}</div>` : ""}
+      </div>`).join("");
+
+    const boardHTML = rows.length ? rows.slice(0, 10).map(x => `
+      <div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #2a3d5e">
+        <span>${esc(x.rank)}. ${esc(x.full_name)}</span><strong>${money(x.contribution_total)}</strong>
+      </div>`).join("") : "<p>No participants yet. Be among the first to join!</p>";
+
+    box.innerHTML = `
+      <p>${esc(campaign.description || "")}</p>
+      <p><strong>Campaign dates:</strong><br>${dateText(campaign.starts_at)} – ${dateText(campaign.ends_at)}</p>
+      <p><strong>Overall target:</strong> ${money(target)}</p>
+      <p><strong>Total campaign contributions:</strong> ${money(total)}</p>
+      <div style="height:12px;background:#33435f;border-radius:20px;overflow:hidden"><div style="height:100%;width:${progress}%;background:#d9a52e"></div></div>
+      <p style="font-size:13px">${progress.toFixed(1)}% of the campaign target reached</p>
+      <p><strong>Participants:</strong> ${rows.length}</p>
+      <hr><h4>🎁 Campaign Rewards</h4>${rewardHTML || "<p>Reward details will be announced by the administrator.</p>"}
+      <hr><h4>🏆 Leaderboard</h4>${boardHTML}
+      <hr><h4>Your Participation</h4>${join}
+      <p style="font-size:12px;margin-top:14px">Only approved deposits requested after you join and within the campaign dates count. Campaign contributions use the full approved deposit amount before the 1% service fee.</p>
+      <p style="font-size:12px">Reward claims will open after the campaign closes and the administrator finalizes the winners.</p>`;
+
+    const jb = $("joinChristmasCampaign");
+    if (jb) jb.addEventListener("click", async () => {
+      if (!profile.full_name || !profile.phone) return alert("Your profile name or phone number is missing. Please contact support.");
+      const label = jb.textContent;
+      jb.disabled = true; jb.textContent = "Joining...";
+      try {
+        const { error } = await db.rpc("join_campaign", { p_campaign_id: campaign.id, p_full_name: profile.full_name, p_phone: profile.phone });
+        if (error) throw error;
+        alert("You have successfully joined the Christmas campaign!");
+        loadChristmasCampaign(userId, profile);
+      } catch (err) {
+        console.error(err);
+        alert(err.message || "Unable to join the campaign.");
+        jb.disabled = false; jb.textContent = label;
+      }
+    });
+  } catch (err) {
+    console.error("Christmas campaign loading error:", err);
+    box.innerHTML = `<p>We could not load the campaign details right now.</p><p style="font-size:12px">${esc(err.message || "Please try again later.")}</p>`;
+  }
+}
+
+/* ---------- 1% campaign service fee ---------- */
+const SERVICE_FEE_RATE = 0.01;
+const feeOf = a => Math.round(Number(a || 0) * SERVICE_FEE_RATE * 100) / 100;
+$("campaignAmount").addEventListener("input", () => {
+  const a = Number($("campaignAmount").value);
+  $("campaignFeeNote").textContent = a > 0
+    ? "1% service fee: " + money(feeOf(a)) + "  →  added to your campaign balance: " + money(a - feeOf(a))
+    : "";
+});
+
+/* ---------- payments (shared) ---------- */
+const NETWORKS = {
+  "MTN MoMo":     { logo: "MTN", bg: "#ffcc00", fg: "#111", ussd: "*170%23", pre: ["Select the option for sending money.", "Choose the option to send to another MTN MoMo user."] },
+  "Telecel Cash": { logo: "T",   bg: "#e31837", fg: "#fff", ussd: "*110%23", pre: ["Open the Telecel Cash menu.", "Choose the option to transfer money to another network.", "Select MTN if asked to choose the receiving network."] },
+  "AT Money":     { logo: "AT",  bg: "#0756a5", fg: "#fff", ussd: "*414%23", pre: ["Open the AT Money menu.", "Choose the option to transfer money to another network or MTN."] }
+};
+
+function openPay(network, amount) {
+  const n = NETWORKS[network];
+  if (!n) return;
+  payUSSD = n.ussd;
+  const logo = $("paySplashLogo");
+  logo.textContent = n.logo; logo.style.background = n.bg; logo.style.color = n.fg;
+  $("payTitle").textContent = network + " Payment";
+  const steps = [...n.pre,
+    "Enter <b>" + MOMO + "</b>.",
+    "Confirm the recipient name: <b>Gladys Nyarkoh</b>.",
+    "Enter <b>" + money(amount) + "</b> and complete the payment with your PIN.",
+    "Return here and enter your MoMo number and transaction reference."];
+  $("paySteps").innerHTML = "<ol>" + steps.map(s => "<li>" + s + "</li>").join("") + "</ol>";
+  $("paySplash").classList.remove("hidden");
+}
+function closePay() { $("paySplash").classList.add("hidden"); payUSSD = ""; }
+$("payBack").addEventListener("click", closePay);
+$("payProceed").addEventListener("click", () => { if (payUSSD) window.location.href = "tel:" + payUSSD; });
+
+document.querySelectorAll("[data-net]").forEach(btn => btn.addEventListener("click", () => {
+  const amount = Number($(btn.dataset.amount).value);
+  if (!Number.isFinite(amount) || amount <= 0) return say(btn.dataset.msg, "Please enter your deposit amount first.");
+  say(btn.dataset.msg, "");
+  openPay(btn.dataset.net, amount);
+}));
+
+$("campaignPayButton").addEventListener("click", () => {
+  const amount = Number($("campaignAmount").value), network = $("campaignNetwork").value;
+  if (!Number.isFinite(amount) || amount <= 0) return alert("Please enter a valid contribution amount first.");
+  if (!network) return alert("Please select your payment network.");
+  openPay(network, amount);
+});
+
+function copyMomoNumber(msgId) {
+  navigator.clipboard.writeText(MOMO)
+    .then(() => msgId ? say(msgId, "MoMo number copied successfully!") : alert("Number copied."))
+    .catch(() => msgId ? say(msgId, "Unable to copy. Please copy the number manually.") : alert("Unable to copy. Please copy it manually."));
+}
+
+/* ---------- requests ---------- */
+async function checkOutstandingRequest(userId) {
+  const q = table => db.from(table).select("id").eq("user_id", userId).eq("status", "pending").limit(1).maybeSingle();
+  const [d, w] = await Promise.all([q("deposits"), q("withdrawals")]);
+  if (d.error) throw d.error;
+  if (w.error) throw w.error;
+  return d.data ? "deposit" : w.data ? "withdrawal" : null;
+}
+
+$("depositForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("depositSubmitButton");
+  btn.disabled = true;
+  say("depositMessage", "Checking your account...");
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return say("depositMessage", "Please sign in again.");
+    const out = await checkOutstandingRequest(user.id);
+    if (out === "deposit") return say("depositMessage", "You already have a pending deposit request. Please wait for it to be processed before submitting another request.");
+    if (out === "withdrawal") return say("depositMessage", "You have a pending withdrawal request. Please wait for it to be processed before depositing.");
+
+    const amount = Number($("depositAmount").value), momo = $("depositMomo").value.trim(), ref = $("depositReference").value.trim();
+    if (!Number.isFinite(amount) || amount <= 0) return say("depositMessage", "Enter a valid amount.");
+    if (!momo || !ref) return say("depositMessage", "Enter your MoMo number and transaction reference.");
+
+    const { error } = await db.from("deposits").insert({ user_id: user.id, amount, momo_number: momo, momo_transaction_id: ref, status: "pending" });
+    if (error) return say("depositMessage", "Deposit request failed: " + error.message);
+    e.target.reset();
+    closePay();
+    say("depositMessage", "Deposit request submitted. It will be reviewed manually before your wallet is credited.");
+  } catch (err) {
+    console.error(err);
+    say("depositMessage", "Could not verify your existing requests. Please try again.");
+  } finally { btn.disabled = false; }
+});
+
+$("withdrawForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true;
+  say("withdrawMessage", "Checking your account...");
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return say("withdrawMessage", "Please sign in again.");
+    const out = await checkOutstandingRequest(user.id);
+    if (out === "deposit") return say("withdrawMessage", "You have a pending deposit request. Please wait for it to be processed before requesting a withdrawal.");
+    if (out === "withdrawal") return say("withdrawMessage", "You already have a pending withdrawal request. Please wait for it to be processed.");
+
+    const amount = Number($("withdrawAmount").value), momo = $("withdrawMomo").value.trim();
+    if (!Number.isFinite(amount) || amount <= 0) return say("withdrawMessage", "Enter a valid amount.");
+    if (!momo) return say("withdrawMessage", "Enter your MoMo number.");
+
+    const { data: wallet, error: we } = await db.from("wallets").select("balance").eq("user_id", user.id).maybeSingle();
+    if (we) return say("withdrawMessage", "Could not verify your wallet balance. Please try again.");
+    const bal = Number(wallet?.balance || 0);
+    if (amount > bal) return say("withdrawMessage", "Insufficient wallet balance. Available balance: " + money(bal));
+
+    const { error } = await db.from("withdrawals").insert({ user_id: user.id, amount, momo_number: momo, status: "pending" });
+    if (error) return say("withdrawMessage", "Withdrawal request failed: " + error.message);
+    e.target.reset();
+    say("withdrawMessage", "Withdrawal request submitted. It is pending administrator review.");
+  } catch (err) {
+    console.error(err);
+    say("withdrawMessage", "Could not verify your existing requests. Please try again.");
+  } finally { btn.disabled = false; }
+});
+
+/* campaign contribution */
+$("campaignContributionForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = "campaignContributionMessage";
+  const amount = Number($("campaignAmount").value), network = $("campaignNetwork").value;
+  const momo = $("campaignMomo").value.trim(), ref = $("campaignReference").value.trim();
+  if (!amount || amount <= 0 || !network || !momo || !ref) return say(msg, "Please complete all contribution details.");
+  if (!currentCampaign) return say(msg, "No active campaign found.");
+  say(msg, "Submitting your contribution...");
+  try {
+    const { data: { user }, error: ue } = await db.auth.getUser();
+    if (ue || !user) return say(msg, "Please log in before contributing.");
+    const { data: part, error: pe } = await db.from("campaign_participants").select("id, campaign_id").eq("campaign_id", currentCampaign.id).eq("user_id", user.id).maybeSingle();
+    if (pe) throw pe;
+    if (!part) throw new Error("You are not registered for this campaign.");
+    const { error } = await db.from("campaign_deposit_requests").insert({
+      user_id: user.id, campaign_id: part.campaign_id, campaign_name: currentCampaign.title,
+      amount, payment_network: network, momo_number: momo, transaction_reference: ref, status: "pending"
+    });
+    if (error) throw error;
+    say(msg, "Contribution submitted successfully! After the 1% service fee (" + money(feeOf(amount)) + "), " + money(amount - feeOf(amount)) + " will be added to your campaign balance once approved.");
+    e.target.reset();
+    closePay();
+  } catch (err) {
+    console.error(err);
+    say(msg, "Unable to submit contribution: " + err.message);
+  }
+});
+
+/* campaign withdrawal (was missing a handler) — table name assumed, see notes */
+$("campaignWithdrawalForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = "campaignWithdrawalMessage", btn = e.target.querySelector('button[type="submit"]');
+  const amount = Number($("campaignWithdrawAmount").value), network = $("campaignWithdrawNetwork").value, num = $("campaignWithdrawNumber").value.trim();
+  if (!Number.isFinite(amount) || amount <= 0 || !network || !num) return say(msg, "Please complete all withdrawal details.");
+  btn.disabled = true;
+  say(msg, "Submitting your request...");
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return say(msg, "Please sign in again.");
+    const { data: w, error: we } = await db.from("campaign_savings_wallets").select("balance").eq("user_id", user.id).maybeSingle();
+    if (we) throw we;
+    const bal = Number(w?.balance || 0);
+    if (amount > bal) return say(msg, "Insufficient campaign balance. Available: " + money(bal));
+    const { error } = await db.from("campaign_withdrawal_requests").insert({
+      user_id: user.id, campaign_name: currentCampaign?.title || "Campaign", amount,
+      withdrawal_network: network, withdrawal_number: num, status: "pending"
+    });
+    if (error) throw error;
+    e.target.reset();
+    say(msg, "Withdrawal request submitted. It is pending administrator review.");
+  } catch (err) {
+    console.error(err);
+    say(msg, "Unable to submit request: " + err.message);
+  } finally { btn.disabled = false; }
+});
+
+/* ---------- goals ---------- */
+$("goalForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  say("goalMessage", "Creating your goal...");
+  try {
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) return say("goalMessage", "Please sign in again.");
+    const name = $("goalName").value.trim(), target = Number($("goalTarget").value), date = $("goalDate").value || null;
+    if (!name) return say("goalMessage", "Enter a goal name.");
+    if (!Number.isFinite(target) || target <= 0) return say("goalMessage", "Enter a valid target amount.");
+    const { error } = await db.from("savings_goals").insert({ user_id: user.id, goal_name: name, target_amount: target, saved_amount: 0, target_date: date });
+    if (error) return say("goalMessage", "Could not create goal: " + error.message);
+    e.target.reset();
+    say("goalMessage", "Savings goal created successfully.");
+    loadGoals(user.id);
+  } catch (err) {
+    console.error(err);
+    say("goalMessage", "Something went wrong. Please try again.");
+  }
+});
+
+async function loadGoals(userId) {
+  const box = $("goalsList");
+  box.textContent = "Loading goals...";
+  const [w, g] = await Promise.all([
+    db.from("wallets").select("balance").eq("user_id", userId).maybeSingle(),
+    db.from("savings_goals").select("goal_name, target_amount, target_date").eq("user_id", userId).order("created_at", { ascending: false })
+  ]);
+  if (w.error) { box.textContent = "Could not load wallet balance: " + w.error.message; return; }
+  if (g.error) { box.textContent = "Could not load goals: " + g.error.message; return; }
+  const bal = Number(w.data?.balance || 0);
+  if (!g.data || !g.data.length) { box.textContent = "You have not created any savings goals yet."; return; }
+  box.replaceChildren();
+  g.data.forEach(goal => {
+    const target = Number(goal.target_amount) || 0;
+    const pct = target > 0 ? Math.min(100, Math.max(0, bal / target * 100)) : 0;
+    const row = document.createElement("div");
+    row.className = "card";
+    row.style.margin = "14px auto";
+    row.innerHTML = `<div style="font-weight:bold;margin-bottom:8px;color:#08172f">${esc(goal.goal_name)}</div>
+      <div style="font-size:14px;margin-bottom:10px;color:#08172f">Account Balance ${money(bal)} / Target ${money(target)}</div>
+      <div style="height:12px;background:#e5e7eb;border-radius:20px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#d4a017"></div></div>
+      <div style="font-size:13px;margin-top:8px;font-weight:bold;color:#08172f">${pct.toFixed(1)}% completed</div>`;
+    box.appendChild(row);
+  });
+}
+
+/* ---------- transactions ---------- */
+async function loadTransactions(userId) {
+  const box = $("transactionsList"), recent = $("recentActivity");
+  box.textContent = "Loading transactions...";
+  const { data, error } = await db.from("transactions").select("type, amount, description, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(20);
+  if (error) { box.textContent = "Could not load transactions: " + error.message; recent.textContent = "Recent activity is unavailable."; return; }
+  if (!data || !data.length) { box.textContent = "No transactions yet."; recent.textContent = "Your recent transactions will appear here."; return; }
+  box.replaceChildren(); recent.replaceChildren();
+  data.forEach((item, i) => {
+    const row = document.createElement("div");
+    row.className = "list-item";
+    const d = document.createElement("span");
+    d.textContent = (item.description || item.type || "Transaction") + " · " + new Date(item.created_at).toLocaleDateString();
+    const v = document.createElement("b");
+    v.textContent = money(item.amount);
+    row.append(d, v);
+    box.appendChild(row);
+    if (i < 5) recent.appendChild(row.cloneNode(true));
+  });
+}
+
+/* ---------- carousel ---------- */
+function setSlideImage(id, url) {
+  const img = $(id);
+  if (url) { img.src = url; img.style.display = "block"; } else img.style.display = "none";
+}
+async function loadMinisaveCarousel() {
+  try {
+    const { data: c, error } = await db.from("campaigns").select("title,banner_url").eq("status", "active").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (error) throw error;
+    if (c) { $("carouselCampaignTitle").textContent = c.title; setSlideImage("carouselCampaignBanner", c.banner_url); }
+
+    const { data: team, error: te } = await db.from("dashboard_team_slides").select("slot,display_name,image_url");
+    if (te) throw te;
+    const map = { founder: ["carouselFounderName", "carouselFounderImage"], admin1: ["carouselAdminOneName", "carouselAdminOneImage"], admin2: ["carouselAdminTwoName", "carouselAdminTwoImage"] };
+    (team || []).forEach(p => {
+      const el = map[p.slot];
+      if (!el) return;
+      if (p.display_name) $(el[0]).textContent = p.display_name;
+      setSlideImage(el[1], p.image_url);
+    });
+  } catch (err) { console.error("Carousel loading error:", err); }
+}
+
+(function initCarousel() {
+  const carousel = $("minisaveCarousel");
+  const slides = carousel.querySelectorAll(".minisave-slide");
+  const dots = document.querySelectorAll("#carouselIndicators span");
+  let cur = 0, startX = 0, timer;
+  const show = i => {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((s, n) => s.classList.toggle("active", n === cur));
+    dots.forEach((d, n) => d.classList.toggle("active", n === cur));
+  };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => show(cur + 1), 5000); };
+  carousel.addEventListener("touchstart", e => { startX = e.changedTouches[0].screenX; }, { passive: true });
+  carousel.addEventListener("touchend", e => {
+    const diff = e.changedTouches[0].screenX - startX;
+    if (Math.abs(diff) > 45) { show(cur + (diff < 0 ? 1 : -1)); auto(); }
+  }, { passive: true });
+  show(0); auto();
+})();
+
+const openCampaignPage = () => { showSection("campaignDetailsPage"); };
+$("christmasGiftButton").addEventListener("click", e => { e.stopPropagation(); openCampaignPage(); });
+const campaignSlide = document.querySelector("#minisaveCarousel .minisave-slide:first-child");
+campaignSlide.style.cursor = "pointer";
+campaignSlide.setAttribute("role", "button");
+campaignSlide.setAttribute("tabindex", "0");
+campaignSlide.setAttribute("aria-label", "View campaign details");
+campaignSlide.addEventListener("click", openCampaignPage);
+campaignSlide.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCampaignPage(); } });
+
+/* ---------- session restore + service worker ---------- */
+(async function restoreSession() {
+  const { data: { session }, error } = await db.auth.getSession();
+  if (error || !session) return showAuth();
+  if (!session.user.email_confirmed_at) return showAuth("Please verify your email address before accessing MINISAVE.");
+  await loadMyMinisaveAccount();
+})();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.error("Service worker registration failed:", err)));
+}
+</script>
+</body>
+</html>
