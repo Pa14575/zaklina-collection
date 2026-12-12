@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Install check</title>
+<style>
+body{font-family:Arial,sans-serif;background:#fff8f1;color:#4a2c2a;margin:0;padding:16px;line-height:1.5}
+h2{color:#c4527c;margin:0 0 6px}
+.r{background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;overflow-wrap:anywhere;border-left:5px solid #ccc}
+.r.ok{border-color:#2e9e5b}.r.bad{border-color:#c0392b;background:#fff1f0}.r.warn{border-color:#d9a441}
+button{background:#e0709a;color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:700;width:100%;margin-top:10px;font-size:15px}
+</style>
+</head>
+<body>
+<h2>Install check</h2>
+<p style="font-size:13px">Open this page in <b>Chrome</b>. Wait a few seconds, then send me the lines marked ❌.</p>
+<div id="out"></div>
+<button id="copy">Copy report</button>
+<script>
+const out = document.getElementById("out"), lines = [];
+function log(state, text) {
+  lines.push((state === "ok" ? "OK   " : state === "bad" ? "FAIL " : "NOTE ") + text);
+  const d = document.createElement("div"); d.className = "r " + state;
+  d.textContent = (state === "ok" ? "✅ " : state === "bad" ? "❌ " : "ℹ️ ") + text; out.appendChild(d);
+}
+document.getElementById("copy").onclick = () => navigator.clipboard.writeText(lines.join("\n")).then(() => alert("Report copied"), () => alert("Could not copy. Please screenshot instead."));
+
+let promptFired = false;
+window.addEventListener("beforeinstallprompt", () => { promptFired = true; });
+
+(async () => {
+  log("note", "Page: " + location.href);
+  log("note", "Browser: " + navigator.userAgent);
+  log(location.protocol === "https:" ? "ok" : "bad", location.protocol === "https:" ? "Site uses https" : "Site is NOT https. Phones only install over https.");
+  if (/FBAN|FBAV|Instagram|WhatsApp|; wv\)|Line\/|TikTok/i.test(navigator.userAgent)) log("bad", "You are inside an app's browser. Open the address in Chrome instead.");
+  if (matchMedia("(display-mode: standalone)").matches) log("note", "This page is already running as an installed app.");
+
+  // index page links the manifest?
+  try {
+    const t = await (await fetch("index.html", { cache: "no-store" })).text();
+    log(/rel="manifest"/.test(t) ? "ok" : "bad", /rel="manifest"/.test(t) ? "index.html links the manifest" : "index.html does NOT link manifest.json (old file uploaded?)");
+    log(/apple-mobile-web-app-capable/.test(t) ? "ok" : "warn", /apple-mobile-web-app-capable/.test(t) ? "index.html is the new version" : "index.html looks like an OLD version. Upload the newest one.");
+  } catch (e) { log("bad", "Could not read index.html in this folder"); }
+
+  // manifest
+  let m = null, murl = new URL("manifest.json", location.href).href;
+  try {
+    const r = await fetch(murl, { cache: "no-store" });
+    log(r.ok ? "ok" : "bad", "manifest.json answered with status " + r.status);
+    const txt = await r.text();
+    try { m = JSON.parse(txt); log("ok", "manifest.json is valid"); }
+    catch (e) { log("bad", "manifest.json is NOT valid. It starts with: " + txt.slice(0, 60).replace(/\s+/g, " ")); }
+  } catch (e) { log("bad", "manifest.json could not be loaded at " + murl); }
+
+  if (m) {
+    log(m.name || m.short_name ? "ok" : "bad", "Name: " + (m.name || m.short_name || "missing"));
+    log(["standalone", "fullscreen", "minimal-ui"].includes(m.display) ? "ok" : "bad", "Display: " + (m.display || "missing"));
+    log(m.start_url ? "ok" : "bad", "Start page: " + (m.start_url || "missing"));
+    const icons = m.icons || [];
+    if (!icons.length) log("bad", "No icons listed in the manifest");
+    let has192 = false, has512 = false;
+    for (const ic of icons) {
+      const u = new URL(ic.src, murl).href;
+      await new Promise(res => {
+        const img = new Image();
+        img.onload = () => { const w = img.naturalWidth, h = img.naturalHeight; if (w >= 192 && h >= 192) has192 = true; if (w >= 512 && h >= 512) has512 = true; log(w === h ? "ok" : "warn", "Icon loads: " + ic.src + " (" + w + "x" + h + ")"); res(); };
+        img.onerror = () => { log("bad", "Icon NOT found: " + u); res(); };
+        img.src = u + "?t=" + Date.now();
+      });
+    }
+    log(has192 ? "ok" : "bad", has192 ? "Has a 192px icon" : "Missing a working 192x192 icon");
+    log(has512 ? "ok" : "bad", has512 ? "Has a 512px icon" : "Missing a working 512x512 icon");
+  }
+
+  // service worker
+  try {
+    const r = await fetch("sw.js", { cache: "no-store" });
+    const t = await r.text();
+    log(r.ok && /addEventListener/.test(t) ? "ok" : "bad", "sw.js answered with status " + r.status + (/addEventListener/.test(t) ? "" : " but it is not the service worker file"));
+    log(/fetch/.test(t) ? "ok" : "warn", /fetch/.test(t) ? "sw.js is the new version" : "sw.js is the OLD version. Upload the newest one.");
+  } catch (e) { log("bad", "sw.js could not be loaded"); }
+  if ("serviceWorker" in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    log(regs.length ? "ok" : "warn", regs.length ? "A service worker is registered (" + regs.length + ")" : "No service worker registered yet. Open the shop page once, then run this check again.");
+  } else log("bad", "This browser does not support service workers");
+
+  await new Promise(r => setTimeout(r, 2500));
+  log(promptFired ? "ok" : "warn", promptFired ? "Chrome says: this site CAN be installed" : "Chrome has not offered to install this page (normal if it is already installed, or if something above failed)");
+  log("note", "Tip: run this check on the shop page's own folder, then check the ❌ lines.");
+})();
+</script>
+</body>
+</html>

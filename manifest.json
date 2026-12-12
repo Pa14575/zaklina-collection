@@ -1,1 +1,16 @@
-{"name":"Zaklina Collection","short_name":"Zaklina","start_url":"./","display":"standalone","background_color":"#111111","theme_color":"#111111","icons":[{"src":"zaklina-logo.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "./",
+  "name": "Mama G's Fabrics",
+  "short_name": "Mama G's",
+  "description": "Lace, High Target, Low Target, funeral and occasion fabrics.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f1",
+  "theme_color": "#e0709a",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192 512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

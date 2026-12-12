@@ -1,0 +1,9 @@
+MAMA G'S FABRICS - customer shop
+
+index.html          the customer shop
+icon.png            the MG icon
+manifest.json, sw.js, pwa-check.html   make it installable on phones
+shop-database.sql   already run in Supabase (only run again if told to)
+
+Upload all the files in this folder together to your customer Netlify site.
+The admin page is separate (your mama-gladys-admin site).
